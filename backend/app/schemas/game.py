@@ -139,6 +139,22 @@ class OpeningStatsItem(BaseModel):
     as_black: ColorStats | None = None
 
 
+class DrillItem(BaseModel):
+    """A single blunder/mistake drill sourced from the user's analyzed games."""
+    drill_id: str
+    game_id: str
+    fen_before: str
+    best_move_uci: str
+    best_move_san: str | None
+    player_color: str           # white | black
+    classification: str         # blunder | mistake
+    explanation: str | None
+    move_number: int
+    san_played: str
+    opening_name: str | None
+    played_at: datetime | None
+
+
 class GameListItemResponse(BaseModel):
     """Lightweight game summary for the dashboard list."""
     game_id: uuid.UUID

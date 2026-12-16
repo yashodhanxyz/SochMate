@@ -37,6 +37,9 @@ def get_engine() -> chess.engine.SimpleEngine:
     if _engine is None:
         logger.info("Starting Stockfish at %s", settings.stockfish_path)
         _engine = chess.engine.SimpleEngine.popen_uci(settings.stockfish_path)
+        # Limit to 1 thread and 64 MB hash — prevents Stockfish from consuming
+        # all CPU cores and hundreds of MB of RAM when running inside a container.
+        _engine.configure({"Threads": 1, "Hash": 64})
         atexit.register(_shutdown_engine)
     return _engine
 

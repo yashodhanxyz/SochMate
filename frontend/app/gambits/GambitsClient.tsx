@@ -4,27 +4,15 @@ import { useState } from "react";
 import { GAMBITS, type GambitData } from "@/lib/gambits";
 import GambitPractice from "@/components/GambitPractice";
 
-// ── colour constants ──────────────────────────────────────────────────────────
-const ACCENT = "var(--accent)";
-
-// ── tiny helpers ──────────────────────────────────────────────────────────────
 function ColorBadge({ color }: { color: "white" | "black" }) {
   return (
     <span
+      className="chip font-pixel"
       style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 4,
-        fontSize: 11,
-        fontWeight: 600,
-        padding: "2px 8px",
-        borderRadius: 99,
+        fontSize: 8,
         background: color === "white" ? "#f0d9b5" : "#1a1a1a",
-        color: color === "white" ? "#3b2b1a" : "#f0d9b5",
-        border: "1px solid",
+        color:      color === "white" ? "#3b2b1a" : "#f0d9b5",
         borderColor: color === "white" ? "#c8a96a" : "#555",
-        letterSpacing: "0.02em",
-        textTransform: "uppercase",
       }}
     >
       {color === "white" ? "♙ White" : "♟ Black"}
@@ -32,7 +20,6 @@ function ColorBadge({ color }: { color: "white" | "black" }) {
   );
 }
 
-// ── gambit card ───────────────────────────────────────────────────────────────
 function GambitCard({
   gambit,
   isActive,
@@ -46,41 +33,25 @@ function GambitCard({
 
   return (
     <div
+      className="pixel-card pixel-card-pink"
       style={{
-        background: "var(--surface)",
-        border: `1px solid ${isActive ? ACCENT : "var(--border)"}`,
-        borderRadius: 12,
-        overflow: "hidden",
-        transition: "border-color 0.2s",
+        borderColor: isActive ? "var(--pink)" : "var(--border)",
+        boxShadow:   isActive ? "4px 4px 0px var(--pink-dark)" : "4px 4px 0px var(--border)",
+        transition:  "border-color 0.15s, box-shadow 0.15s",
       }}
     >
       {/* Card header */}
       <div style={{ padding: "18px 20px 0" }}>
-        <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div className="flex items-start justify-between gap-3 flex-wrap mb-2">
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="flex items-center gap-2 flex-wrap mb-1">
-              <h2
-                className="font-semibold text-base"
-                style={{ color: "var(--text-primary)" }}
-              >
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              <h2 className="text-base font-bold" style={{ color: "var(--text-primary)" }}>
                 {gambit.name}
               </h2>
-              <span
-                style={{
-                  fontSize: 11,
-                  color: "var(--text-secondary)",
-                  background: "var(--surface-2)",
-                  border: "1px solid var(--border)",
-                  borderRadius: 4,
-                  padding: "1px 6px",
-                  fontFamily: "monospace",
-                }}
-              >
-                {gambit.eco}
-              </span>
+              <span className="chip chip-gray font-pixel" style={{ fontSize: 8 }}>{gambit.eco}</span>
               <ColorBadge color={gambit.player_color} />
             </div>
-            <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
+            <p className="text-sm" style={{ color: "var(--text-secondary)", lineHeight: 1.6 }}>
               {gambit.tagline}
             </p>
           </div>
@@ -91,9 +62,9 @@ function GambitCard({
           <p
             style={{
               fontSize: 13,
-              lineHeight: 1.6,
+              lineHeight: 1.65,
               color: "var(--text-secondary)",
-              maxHeight: expanded ? "none" : "3.2em",
+              maxHeight: expanded ? "none" : "3.3em",
               overflow: "hidden",
               display: "-webkit-box",
               WebkitLineClamp: expanded ? "unset" : 2,
@@ -103,60 +74,39 @@ function GambitCard({
             {gambit.theory}
           </p>
           <button
-            onClick={() => setExpanded((p) => !p)}
+            onClick={() => setExpanded(p => !p)}
             style={{
-              fontSize: 12,
-              color: ACCENT,
+              fontSize: 11,
+              color: "var(--pink)",
               background: "none",
               border: "none",
               cursor: "pointer",
               padding: "4px 0 0",
+              fontWeight: 700,
             }}
           >
             {expanded ? "Show less ▲" : "Read more ▼"}
           </button>
         </div>
 
-        {/* Key ideas — shown when expanded */}
+        {/* Key ideas */}
         {expanded && (
           <div
             style={{
               marginTop: 12,
               background: "var(--surface-2)",
-              borderRadius: 8,
+              border: "2px solid var(--border)",
               padding: "10px 14px",
             }}
           >
-            <p
-              className="font-medium mb-2 text-xs uppercase tracking-wide"
-              style={{ color: "var(--text-secondary)" }}
-            >
-              Key ideas
+            <p className="font-pixel mb-2" style={{ color: "var(--text-secondary)", fontSize: 8 }}>
+              KEY IDEAS
             </p>
-            <ul
-              style={{
-                listStyle: "none",
-                margin: 0,
-                padding: 0,
-                display: "flex",
-                flexDirection: "column",
-                gap: 5,
-              }}
-            >
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 6 }}>
               {gambit.key_ideas.map((idea, i) => (
-                <li
-                  key={i}
-                  style={{
-                    display: "flex",
-                    gap: 8,
-                    alignItems: "flex-start",
-                    fontSize: 13,
-                  }}
-                >
-                  <span style={{ color: ACCENT, flexShrink: 0, marginTop: 2 }}>▸</span>
-                  <span style={{ color: "var(--text-secondary)", lineHeight: 1.45 }}>
-                    {idea}
-                  </span>
+                <li key={i} style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: 13 }}>
+                  <span style={{ color: "var(--pink)", flexShrink: 0, marginTop: 2 }}>▸</span>
+                  <span style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>{idea}</span>
                 </li>
               ))}
             </ul>
@@ -172,25 +122,15 @@ function GambitCard({
           alignItems: "center",
           justifyContent: "space-between",
           marginTop: 12,
-          borderTop: "1px solid var(--border)",
+          borderTop: "2px solid var(--border)",
         }}
       >
-        <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+        <span className="text-xs" style={{ color: "var(--text-secondary)" }}>
           {gambit.moves_uci.length} moves in main line
         </span>
         <button
           onClick={onSelect}
-          style={{
-            background: isActive ? "var(--surface-2)" : ACCENT,
-            border: isActive ? "1px solid var(--border)" : "none",
-            borderRadius: 8,
-            padding: "6px 18px",
-            fontSize: 13,
-            fontWeight: 600,
-            color: isActive ? "var(--text-secondary)" : "#fff",
-            cursor: "pointer",
-            transition: "background 0.15s",
-          }}
+          className={isActive ? "btn-ghost text-xs px-4 py-2" : "btn-pink text-xs px-4 py-2"}
         >
           {isActive ? "↑ Hide board" : "Practice →"}
         </button>
@@ -198,13 +138,7 @@ function GambitCard({
 
       {/* Inline practice board */}
       {isActive && (
-        <div
-          style={{
-            borderTop: "1px solid var(--border)",
-            padding: "0 20px 20px",
-            marginTop: 0,
-          }}
-        >
+        <div style={{ borderTop: "2px solid var(--border)", padding: "0 20px 20px" }}>
           <GambitPractice gambit={gambit} onClose={onSelect} />
         </div>
       )}
@@ -212,65 +146,54 @@ function GambitCard({
   );
 }
 
-// ── main component ────────────────────────────────────────────────────────────
 export default function GambitsClient() {
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [filter, setFilter] = useState<"all" | "white" | "black">("all");
+  const [filter, setFilter]     = useState<"all" | "white" | "black">("all");
 
-  const visible = GAMBITS.filter(
-    (g) => filter === "all" || g.player_color === filter
-  );
+  const visible = GAMBITS.filter(g => filter === "all" || g.player_color === filter);
 
   function toggleGambit(id: string) {
-    setActiveId((prev) => (prev === id ? null : id));
+    setActiveId(prev => (prev === id ? null : id));
   }
 
   return (
     <div style={{ maxWidth: 780, margin: "0 auto", padding: "32px 16px 64px" }}>
-      {/* Page header */}
-      <div style={{ marginBottom: 28 }}>
-        <h1
-          className="text-2xl font-bold"
-          style={{ color: "var(--text-primary)", marginBottom: 6 }}
-        >
-          Gambit Library
+
+      {/* Header */}
+      <div className="mb-7">
+        <h1 className="font-pixel mb-3" style={{ color: "var(--pink)", fontSize: 13 }}>
+          ♞ Gambit Library
         </h1>
-        <p style={{ fontSize: 14, color: "var(--text-secondary)" }}>
-          Study the theory behind each gambit and practice the main line on an
-          interactive board.
+        <p className="text-sm" style={{ color: "var(--text-secondary)", lineHeight: 1.7 }}>
+          Study the theory behind each gambit and practice the main line on an interactive board.
         </p>
       </div>
 
       {/* Filter pills */}
-      <div className="flex items-center gap-2 flex-wrap" style={{ marginBottom: 24 }}>
+      <div className="flex items-center gap-2 flex-wrap mb-6">
         {(["all", "white", "black"] as const).map((f) => (
           <button
             key={f}
-            onClick={() => {
-              setFilter(f);
-              setActiveId(null);
-            }}
+            onClick={() => { setFilter(f); setActiveId(null); }}
+            className="text-xs font-bold px-4 py-2 transition-all"
             style={{
-              padding: "5px 14px",
-              borderRadius: 99,
-              fontSize: 13,
-              fontWeight: 500,
-              cursor: "pointer",
-              border: "1px solid",
-              borderColor: filter === f ? ACCENT : "var(--border)",
-              background: filter === f ? ACCENT : "var(--surface)",
-              color: filter === f ? "#fff" : "var(--text-secondary)",
-              transition: "all 0.15s",
+              background:   filter === f ? "var(--pink)"   : "var(--surface-2)",
+              color:        filter === f ? "#fff"           : "var(--text-secondary)",
+              border:       `2px solid ${filter === f ? "var(--pink-dark)" : "var(--border)"}`,
+              boxShadow:    filter === f ? "2px 2px 0px var(--pink-dark)" : "2px 2px 0px var(--border)",
+              cursor:       "pointer",
+              borderRadius: 0,
+              transform:    filter === f ? "translate(-1px,-1px)" : "none",
             }}
           >
-            {f === "all" ? `All (${GAMBITS.length})` : f === "white" ? `♙ White` : `♟ Black`}
+            {f === "all" ? `All (${GAMBITS.length})` : f === "white" ? "♙ White" : "♟ Black"}
           </button>
         ))}
       </div>
 
       {/* Cards */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        {visible.map((g) => (
+      <div className="flex flex-col gap-4">
+        {visible.map(g => (
           <GambitCard
             key={g.id}
             gambit={g}

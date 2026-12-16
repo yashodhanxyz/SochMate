@@ -12,10 +12,10 @@ export default function GameInput() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
 
-  const [input, setInput] = useState("");
+  const [input, setInput]         = useState("");
   const [userColor, setUserColor] = useState<UserColor>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading]     = useState(false);
+  const [error, setError]         = useState<string | null>(null);
 
   const trimmed = input.trim().toLowerCase();
   const isUrl =
@@ -25,49 +25,26 @@ export default function GameInput() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!input.trim() || !user) return;
-
     setLoading(true);
     setError(null);
-
     try {
       const result = await submitGame(input.trim(), userColor);
       router.push(`/analyze/${result.game_id}`);
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
+      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
       setLoading(false);
     }
   }
 
-  // Show sign-in prompt if not authenticated
   if (!authLoading && !user) {
     return (
-      <div className="flex flex-col items-center gap-4 py-4">
-        <p className="text-sm text-center" style={{ color: "var(--text-secondary)" }}>
+      <div className="flex flex-col items-center gap-5 py-2">
+        <p className="text-sm text-center" style={{ color: "var(--text-secondary)", lineHeight: 1.7 }}>
           Sign in to analyze games and track your improvement.
         </p>
-        <div className="flex gap-3">
-          <Link
-            href="/login"
-            className="px-4 py-2 rounded-lg text-sm font-medium"
-            style={{
-              background: "var(--surface-2)",
-              border: "1px solid var(--border)",
-              color: "var(--text-primary)",
-            }}
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="px-4 py-2 rounded-lg text-sm font-medium"
-            style={{ background: "var(--accent)", color: "#fff" }}
-          >
-            Create free account
-          </Link>
+        <div className="flex gap-3 flex-wrap justify-center">
+          <Link href="/login"    className="btn-secondary" style={{ fontSize: 13 }}>Sign in</Link>
+          <Link href="/register" className="btn-primary"   style={{ fontSize: 13 }}>Create free account ♟</Link>
         </div>
       </div>
     );
@@ -75,82 +52,67 @@ export default function GameInput() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      {/* Input */}
+
+      {/* Textarea */}
       <div className="flex flex-col gap-2">
         <label
           htmlFor="game-input"
-          className="text-sm font-medium"
+          className="text-xs font-bold uppercase tracking-widest"
           style={{ color: "var(--text-secondary)" }}
         >
-          Chess.com or Lichess game link, or PGN
+          Chess.com / Lichess URL or PGN
         </label>
         <textarea
           id="game-input"
           rows={5}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={
-            "Paste a game URL:\nhttps://www.chess.com/game/live/...\nhttps://lichess.org/abc123de\n\nOr paste PGN directly:\n1. e4 e5 2. Nf3 Nc6 ..."
-          }
+          placeholder={"https://www.chess.com/game/live/...\nhttps://lichess.org/abc123de\n\nOr paste PGN:\n1. e4 e5 2. Nf3 Nc6 ..."}
           disabled={loading}
-          className="w-full rounded-lg px-4 py-3 text-sm font-mono resize-y focus:outline-none transition-colors"
-          style={{
-            background: "var(--surface-2)",
-            border: "1px solid var(--border)",
-            color: "var(--text-primary)",
-            minHeight: "120px",
-          }}
-          onFocus={(e) => (e.currentTarget.style.borderColor = "var(--accent)")}
-          onBlur={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
+          className="pixel-input w-full font-mono resize-y"
+          style={{ minHeight: 116, fontSize: 13, lineHeight: 1.6 }}
         />
       </div>
 
       {/* Color selector */}
       <div className="flex flex-col gap-2">
-        <span
-          className="text-sm font-medium"
-          style={{ color: "var(--text-secondary)" }}
-        >
+        <span className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--text-secondary)" }}>
           I played as
         </span>
-        <div className="flex gap-3">
-          {(["white", "black", null] as UserColor[]).map((c) => (
-            <button
-              key={String(c)}
-              type="button"
-              onClick={() => setUserColor(c)}
-              className="px-4 py-2 rounded-lg text-sm font-medium transition-all"
-              style={{
-                background:
-                  userColor === c ? "var(--accent)" : "var(--surface-2)",
-                color:
-                  userColor === c ? "#fff" : "var(--text-secondary)",
-                border: `1px solid ${userColor === c ? "var(--accent)" : "var(--border)"}`,
-              }}
-            >
-              {c === null ? "Auto-detect" : c.charAt(0).toUpperCase() + c.slice(1)}
-            </button>
-          ))}
+        <div className="flex gap-2 flex-wrap">
+          {(["white", "black", null] as UserColor[]).map((c) => {
+            const active = userColor === c;
+            return (
+              <button
+                key={String(c)}
+                type="button"
+                onClick={() => setUserColor(c)}
+                className="text-sm font-semibold px-4 py-2 rounded-lg transition-all"
+                style={{
+                  background: active ? "var(--yellow)"  : "var(--surface-2)",
+                  color:      active ? "#0d0d0d"         : "var(--text-secondary)",
+                  border:    `1.5px solid ${active ? "rgba(255,222,89,0.6)" : "var(--border-2)"}`,
+                  boxShadow:  active ? "0 3px 0 var(--yellow-dark)" : "none",
+                  transform:  active ? "translateY(-1px)" : "none",
+                  cursor:     "pointer",
+                }}
+              >
+                {c === null ? "Auto-detect" : c === "white" ? "♙ White" : "♟ Black"}
+              </button>
+            );
+          })}
         </div>
         {isUrl && userColor === null && (
-          <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
-            We&apos;ll detect your color from the URL automatically.{" "}
-            For Lichess, share the link from your perspective (e.g. lichess.org/…/white).
+          <p className="text-xs" style={{ color: "var(--text-muted)", lineHeight: 1.6 }}>
+            Color will be detected from the URL automatically.
           </p>
         )}
       </div>
 
       {/* Error */}
       {error && (
-        <div
-          className="rounded-lg px-4 py-3 text-sm"
-          style={{
-            background: "rgba(239, 68, 68, 0.1)",
-            border: "1px solid rgba(239, 68, 68, 0.3)",
-            color: "var(--color-blunder)",
-          }}
-        >
-          {error}
+        <div className="chip chip-red text-sm" style={{ borderRadius: 8, padding: "10px 14px", display: "block" }}>
+          ⚠ {error}
         </div>
       )}
 
@@ -158,15 +120,18 @@ export default function GameInput() {
       <button
         type="submit"
         disabled={!input.trim() || loading}
-        className="w-full py-3 rounded-lg font-semibold text-sm transition-all"
+        className="btn-primary w-full"
         style={{
-          background: input.trim() && !loading ? "var(--accent)" : "var(--surface-2)",
-          color: input.trim() && !loading ? "#fff" : "var(--text-secondary)",
-          cursor: input.trim() && !loading ? "pointer" : "not-allowed",
-          border: "none",
+          fontSize: 14,
+          padding: "13px",
+          opacity: (!input.trim() || loading) ? 0.45 : 1,
+          background:  input.trim() && !loading ? "var(--yellow)"  : "var(--surface-2)",
+          color:       input.trim() && !loading ? "#0d0d0d"         : "var(--text-muted)",
+          boxShadow:   input.trim() && !loading ? "0 4px 0 var(--yellow-dark)" : "none",
+          cursor:      input.trim() && !loading ? "pointer" : "not-allowed",
         }}
       >
-        {loading ? "Submitting…" : "Analyze Game →"}
+        {loading ? "⏳ Analysing…" : "Analyze Game →"}
       </button>
     </form>
   );

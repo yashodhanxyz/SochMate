@@ -15,8 +15,9 @@ from sqlalchemy.orm import selectinload
 from app.api.deps import get_current_user
 from app.database import get_db
 from app.models.game import Game
+from app.models.move import Move
 from app.models.user import User
-from app.schemas.game import ColorStats, GameListItemResponse, OpeningStatsItem
+from app.schemas.game import ColorStats, DrillItem, GameListItemResponse, OpeningStatsItem
 from app.services.opening import get_gambit_info
 
 router = APIRouter()
@@ -64,6 +65,49 @@ async def list_my_games(
             mistakes_black=s.mistakes_black if s else None,
             inaccuracies_white=s.inaccuracies_white if s else None,
             inaccuracies_black=s.inaccuracies_black if s else None,
+        ))
+
+    return items
+
+
+@router.get("/me/drills", response_model=list[DrillItem])
+async def get_drills(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return all blunder/mistake moves from the user's analyzed games as drills."""
+    result = await db.execute(
+        select(Move, Game)
+        .join(Game, Move.game_id == Game.id)
+        .where(
+            Game.user_id == current_user.id,
+            Game.status == "done",
+            Move.classification.in_(["blunder", "mistake"]),
+            Move.best_move_uci.isnot(None),
+        )
+        .order_by(Game.played_at.desc().nullslast(), Move.ply_number.asc())
+    )
+    rows = result.all()
+
+    items: list[DrillItem] = []
+    for move, game in rows:
+        player_color = game.user_color or "white"
+        # Only include moves the user themselves played
+        if move.color != player_color:
+            continue
+        items.append(DrillItem(
+            drill_id=str(move.id),
+            game_id=str(game.id),
+            fen_before=move.fen_before,
+            best_move_uci=move.best_move_uci,
+            best_move_san=move.best_move_san,
+            player_color=player_color,
+            classification=move.classification,
+            explanation=move.explanation,
+            move_number=move.move_number,
+            san_played=move.san,
+            opening_name=game.opening_name,
+            played_at=game.played_at,
         ))
 
     return items

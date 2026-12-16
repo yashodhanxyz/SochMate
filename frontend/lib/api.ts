@@ -1,4 +1,5 @@
 import type {
+  DrillItem,
   GameData,
   GameListItem,
   GameStatusData,
@@ -65,6 +66,10 @@ export async function listMyGames(): Promise<GameListItem[]> {
 
 export async function getOpeningStats(): Promise<OpeningStatsItem[]> {
   return request<OpeningStatsItem[]>("/api/users/me/openings");
+}
+
+export async function getDrills(): Promise<DrillItem[]> {
+  return request<DrillItem[]>("/api/users/me/drills");
 }
 
 export async function importChessCom(

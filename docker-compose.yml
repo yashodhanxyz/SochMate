@@ -80,7 +80,7 @@ services:
     <<: *backend-base
     environment:
       <<: *backend-env
-    command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2
+    command: celery -A app.tasks.celery_app worker --loglevel=info --concurrency=1
 
 volumes:
   postgres_data:

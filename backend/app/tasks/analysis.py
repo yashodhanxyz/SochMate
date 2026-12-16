@@ -23,6 +23,7 @@ from datetime import timezone
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.config import settings
 from app.models.game import Game
@@ -39,11 +40,12 @@ from app.tasks.celery_app import celery
 
 logger = logging.getLogger(__name__)
 
-# Celery workers use a synchronous SQLAlchemy engine (not async)
+# NullPool: each task opens one connection and closes it when done.
+# Pooling is unsafe across Celery's prefork boundaries and wastes ~10MB
+# per PostgreSQL backend process (45 connections with concurrency=2).
 _sync_engine = create_engine(
     settings.database_url.replace("postgresql+asyncpg://", "postgresql+psycopg2://"),
-    pool_size=5,
-    max_overflow=10,
+    poolclass=NullPool,
 )
 SyncSession = sessionmaker(bind=_sync_engine)
 
@@ -126,12 +128,17 @@ def _run_pipeline(session: Session, game: Game, start_time: float) -> None:
     move_records: list[MoveRecord] = []
     move_rows: list[Move] = []
 
-    for ply in parsed.plies:
-        # Evaluate position BEFORE the move was played
-        eval_before = evaluate_position(ply.fen_before)
+    # Cache: fen_after[N] == fen_before[N+1], so we carry the previous
+    # eval forward to avoid calling Stockfish twice per position.
+    _eval_cache: dict[str, object] = {}
 
-        # Evaluate position AFTER the move was played
+    for ply in parsed.plies:
+        # Evaluate position BEFORE the move (reuse previous ply's eval_after if available)
+        eval_before = _eval_cache.pop(ply.fen_before, None) or evaluate_position(ply.fen_before)
+
+        # Evaluate position AFTER the move
         eval_after = evaluate_position(ply.fen_after)
+        _eval_cache[ply.fen_after] = eval_after
 
         # Best move SAN (needs fen_before context)
         best_move_san = (

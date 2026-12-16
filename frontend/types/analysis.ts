@@ -75,6 +75,21 @@ export interface ImportChessComResponse {
   skipped: number;
 }
 
+export interface DrillItem {
+  drill_id: string;
+  game_id: string;
+  fen_before: string;
+  best_move_uci: string;
+  best_move_san: string | null;
+  player_color: "white" | "black";
+  classification: "blunder" | "mistake";
+  explanation: string | null;
+  move_number: number;
+  san_played: string;
+  opening_name: string | null;
+  played_at: string | null;
+}
+
 export interface ColorStats {
   games_played: number;
   wins: number;
